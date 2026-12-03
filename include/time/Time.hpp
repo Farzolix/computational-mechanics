@@ -1,6 +1,8 @@
 #pragma once
 #include <compare>
+#include "time/Scale.hpp"
 
+template<Scale S>
 class Time {
     double jdInt_;
     double jdFrac_;
@@ -16,13 +18,41 @@ public:
     static Time fromMJD(double mjd) noexcept;
 
     static Time fromCalendar(int year, int month, int day, int hour, int minute, double seconds);
-    //Я это писать не хочу... я даже не знаю сколько дней в каком месяце
+
 
 
     auto operator<=>(const Time& other) const noexcept = default;
 };
 
-double operator-(const Time& first, const Time& second) noexcept;
 
-Time operator-(const Time& time, double secs) noexcept;
-Time operator+(const Time& time, double secs) noexcept;
+template<Scale S>
+double operator-(const Time<S>& first, const Time<S>& second) noexcept;
+
+template<Scale S>
+Time<S> operator-(const Time<S>& time, double secs) noexcept;
+template<Scale S>
+Time<S> operator+(const Time<S>& time, double secs) noexcept;
+
+
+template<Scale S>
+double operator-(const Time<S>& first, const Time<S>& second) noexcept {
+    double delta;
+    delta = (first.jdInt() - second.jdInt()) + (first.jdFrac() - second.jdFrac());
+    return delta * 24 * 3600;
+}
+
+template<Scale S>
+Time<S> operator-(const Time<S>& time, double secs) noexcept {
+    double jdInt = time.jdInt();
+    double jdFrac = time.jdFrac();
+    double days = secs / (24 * 3600);
+    return Time<S>(jdInt, jdFrac - days);
+}
+
+template<Scale S>
+Time<S> operator+(const Time<S>& time, double secs) noexcept {
+    double jdInt = time.jdInt();
+    double jdFrac = time.jdFrac();
+    double days = secs / (24 * 3600);
+    return Time<S>(jdInt, jdFrac + days);
+}

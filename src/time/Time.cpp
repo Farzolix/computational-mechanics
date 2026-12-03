@@ -1,7 +1,15 @@
 #include <cmath>
 #include "time/Time.hpp"
 
-Time::Time(double jd1, double jd2) noexcept {
+#include "time/scaleToString.hpp"
+#include <stdexcept>
+
+extern "C" {
+    #include "sofa.h"
+}
+
+template<Scale S>
+Time<S>::Time(double jd1, double jd2) noexcept {
 
     double jd1Int = std::floor(jd1);
     double jd1Frac = jd1 - jd1Int;
@@ -14,48 +22,54 @@ Time::Time(double jd1, double jd2) noexcept {
     jdFrac_ = jd1Frac + jd2Frac - fracSum;
 }
 
-double Time::jdInt() const noexcept {
+template<Scale S>
+double Time<S>::jdInt() const noexcept {
     return jdInt_;
 }
 
-double Time::jdFrac() const noexcept {
+template<Scale S>
+double Time<S>::jdFrac() const noexcept {
     return jdFrac_;
 }
 
-double Time::jd() const noexcept {
+template<Scale S>
+double Time<S>::jd() const noexcept {
     return jdInt_ + jdFrac_;
 }
 
-double Time::mjd() const noexcept {
+template<Scale S>
+double Time<S>::mjd() const noexcept {
     return (jdInt_ - 2400000.0) + (jdFrac_ - 0.5);
 }
 
-
-Time Time::fromJD(double jd) noexcept {
+template<Scale S>
+Time<S> Time<S>::fromJD(double jd) noexcept {
     return Time(jd, 0.0);
 }
 
-
-Time Time::fromMJD(double mjd) noexcept {
+template<Scale S>
+Time<S> Time<S>::fromMJD(double mjd) noexcept {
     return Time(mjd, 2400000.5);
 }
 
-double operator-(const Time& first, const Time& second) noexcept {
-    double delta;
-    delta = (first.jdInt() - second.jdInt()) + (first.jdFrac() - second.jdFrac());
-    return delta * 24 * 3600;
+template<Scale S>
+Time<S> Time<S>::fromCalendar(int year, int month, int day, int hour, int minute, double seconds){
+    const char* scale = scaleToString(S);
+    double d1 = 0.0;
+    double d2 = 0.0;
+    int status = iauDtf2d(scale,
+                        year, month, day, hour, minute, seconds, 
+                        &d1, &d2);
+    if (status != 0) throw std::invalid_argument("Invalid calendar date or SOFA warning");
+    return Time<S>(d1, d2);
 }
 
-Time operator-(const Time& time, double secs) noexcept {
-    double jdInt = time.jdInt();
-    double jdFrac = time.jdFrac();
-    double days = secs / (24 * 3600);
-    return Time(jdInt, jdFrac - days);
-}
 
-Time operator+(const Time& time, double secs) noexcept {
-    double jdInt = time.jdInt();
-    double jdFrac = time.jdFrac();
-    double days = secs / (24 * 3600);
-    return Time(jdInt, jdFrac + days);
-}
+
+template class Time<Scale::TT>;
+template class Time<Scale::TAI>;
+template class Time<Scale::UTC>;
+template class Time<Scale::UT1>;
+template class Time<Scale::TCG>;
+template class Time<Scale::TDB>;
+template class Time<Scale::TCB>;

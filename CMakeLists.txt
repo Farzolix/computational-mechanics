@@ -29,6 +29,7 @@ set_target_properties(SOFA::SOFA PROPERTIES
 # Computational mechanics library
 add_library(computational_mechanics STATIC
     src/time/Time.cpp
+    src/time/scaleToString.cpp
 )
 
 target_include_directories(computational_mechanics
