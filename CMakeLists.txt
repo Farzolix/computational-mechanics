@@ -6,4 +6,52 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_subdirectory(assignments/01-time-container)
+# SOFA
+find_path(SOFA_INCLUDE_DIR
+    NAMES sofa.h
+    HINTS "$ENV{HOME}/include"
+    REQUIRED
+)
+
+find_library(SOFA_LIBRARY
+    NAMES sofa_c
+    HINTS "$ENV{HOME}/lib"
+    REQUIRED
+)
+
+add_library(SOFA::SOFA STATIC IMPORTED)
+
+set_target_properties(SOFA::SOFA PROPERTIES
+    IMPORTED_LOCATION "${SOFA_LIBRARY}"
+    INTERFACE_INCLUDE_DIRECTORIES "${SOFA_INCLUDE_DIR}"
+)
+
+# Computational mechanics library
+add_library(computational_mechanics STATIC
+    src/time/Time.cpp
+)
+
+target_include_directories(computational_mechanics
+    PUBLIC include
+)
+
+target_link_libraries(computational_mechanics
+    PRIVATE SOFA::SOFA
+)
+
+target_compile_options(computational_mechanics
+    PRIVATE -Wall -Wextra -Wpedantic
+)
+
+# Tests
+enable_testing()
+
+add_executable(time_tests
+    tests/time/TimeTests.cpp
+)
+
+target_link_libraries(time_tests
+    PRIVATE computational_mechanics SOFA::SOFA
+)
+
+add_test(NAME TimeTests COMMAND time_tests)

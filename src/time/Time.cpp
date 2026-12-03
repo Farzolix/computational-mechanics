@@ -1,5 +1,5 @@
 #include <cmath>
-#include "Time.hpp"
+#include "time/Time.hpp"
 
 Time::Time(double jd1, double jd2) noexcept {
 
