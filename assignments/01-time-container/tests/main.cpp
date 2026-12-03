@@ -1,3 +1,6 @@
+extern "C" {
+#include "sofa.h"
+}
 #include "Time.hpp"
 #include <cassert>
 #include <cmath>
@@ -63,6 +66,11 @@ int main() {
     assert(cmp1 >= cmp3);
     assert(cmp1 == cmp3);
     assert(cmp1 != cmp2);   
+
+    double djm0 = 0.0;
+    double djm = 0.0;
+    int status = iauCal2jd(2026, 9, 16, &djm0, &djm);
+    assert(status == 0);
 
     return 0;
 }
