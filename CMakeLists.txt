@@ -87,3 +87,15 @@ add_test(
     NAME TimeConversionTests
     COMMAND time_conversion_tests
 )
+add_executable(time_converter_tests
+    tests/time/TimeConverterTests.cpp
+)
+
+target_link_libraries(time_converter_tests
+    PRIVATE computational_mechanics
+)
+
+add_test(
+    NAME TimeConverterTests
+    COMMAND time_converter_tests
+)
