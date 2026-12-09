@@ -30,6 +30,24 @@ set_target_properties(SOFA::SOFA PROPERTIES
 add_library(computational_mechanics STATIC
     src/time/Time.cpp
     src/time/scaleToString.cpp
+
+    src/time/conversions/taiToTt.cpp
+    src/time/conversions/ttToTai.cpp
+
+    src/time/conversions/taiToUtc.cpp
+    src/time/conversions/utcToTai.cpp
+
+    src/time/conversions/ttToTcg.cpp
+    src/time/conversions/tcgToTt.cpp
+
+    src/time/conversions/tdbToTcb.cpp
+    src/time/conversions/tcbToTdb.cpp
+
+    src/time/conversions/utcToUt1.cpp
+    src/time/conversions/ut1ToUtc.cpp
+
+    src/time/conversions/ttToTdb.cpp
+    src/time/conversions/tdbToTt.cpp
 )
 
 target_include_directories(computational_mechanics
@@ -56,3 +74,16 @@ target_link_libraries(time_tests
 )
 
 add_test(NAME TimeTests COMMAND time_tests)
+
+add_executable(time_conversion_tests
+    tests/time/TimeConversionTests.cpp
+)
+
+target_link_libraries(time_conversion_tests
+    PRIVATE computational_mechanics SOFA::SOFA
+)
+
+add_test(
+    NAME TimeConversionTests
+    COMMAND time_conversion_tests
+)
