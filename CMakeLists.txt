@@ -48,6 +48,9 @@ add_library(computational_mechanics STATIC
 
     src/time/conversions/ttToTdb.cpp
     src/time/conversions/tdbToTt.cpp
+
+    src/time/taiMinusUtc.cpp
+    src/time/eop/EopProvider.cpp
 )
 
 target_include_directories(computational_mechanics
@@ -98,4 +101,21 @@ target_link_libraries(time_converter_tests
 add_test(
     NAME TimeConverterTests
     COMMAND time_converter_tests
+)
+
+add_executable(eop_tests
+    tests/time/EopTests.cpp
+)
+
+target_link_libraries(eop_tests
+    PRIVATE computational_mechanics
+)
+
+add_test(
+    NAME EopTests
+    COMMAND eop_tests
+)
+
+set_tests_properties(EopTests PROPERTIES
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
 )
