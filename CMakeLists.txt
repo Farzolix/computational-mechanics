@@ -13,6 +13,9 @@ find_path(SOFA_INCLUDE_DIR
     REQUIRED
 )
 
+# Eigen
+find_package(Eigen3 REQUIRED NO_MODULE)
+
 find_library(SOFA_LIBRARY
     NAMES sofa_c
     HINTS "$ENV{HOME}/lib"
@@ -51,6 +54,18 @@ add_library(computational_mechanics STATIC
 
     src/time/taiMinusUtc.cpp
     src/time/eop/EopProvider.cpp
+
+    src/coordinates/Transformation.cpp
+
+    src/coordinates/gcrsToItrs.cpp
+    src/coordinates/itrsToGcrs.cpp
+
+    src/coordinates/geodeticToItrs.cpp
+    src/coordinates/itrsToGeodetic.cpp
+
+    src/gravity/CentralGravity.cpp
+
+    src/gravity/J2Gravity.cpp
 )
 
 target_include_directories(computational_mechanics
@@ -58,6 +73,7 @@ target_include_directories(computational_mechanics
 )
 
 target_link_libraries(computational_mechanics
+    PUBLIC Eigen3::Eigen
     PRIVATE SOFA::SOFA
 )
 
@@ -118,4 +134,60 @@ add_test(
 
 set_tests_properties(EopTests PROPERTIES
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+)
+
+add_executable(transformation_tests
+    tests/coordinates/TransformationTests.cpp
+)
+
+target_link_libraries(transformation_tests
+    PRIVATE computational_mechanics
+)
+
+add_test(
+    NAME TransformationTests
+    COMMAND transformation_tests
+)
+
+add_executable(coordinate_conversion_tests
+    tests/coordinates/CoordinateConversionTests.cpp
+)
+
+target_link_libraries(coordinate_conversion_tests
+    PRIVATE computational_mechanics SOFA::SOFA
+)
+
+add_test(
+    NAME CoordinateConversionTests
+    COMMAND coordinate_conversion_tests
+)
+
+set_tests_properties(CoordinateConversionTests PROPERTIES
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+)
+
+add_executable(geodetic_tests
+    tests/coordinates/GeodeticTests.cpp
+)
+
+target_link_libraries(geodetic_tests
+    PRIVATE computational_mechanics
+)
+
+add_test(
+    NAME GeodeticTests
+    COMMAND geodetic_tests
+)
+
+add_executable(gravity_tests
+    tests/gravity/GravityTests.cpp
+)
+
+target_link_libraries(gravity_tests
+    PRIVATE computational_mechanics
+)
+
+add_test(
+    NAME GravityTests
+    COMMAND gravity_tests
 )
